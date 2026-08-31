@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Система</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- СТАРТОВЫЙ ЭКРАН (Нужен чтобы браузер разрешил звук) -->
+    <div id="start-screen">
+        <h1>[ ОБНАРУЖЕННА ВРЕМЕННАЯ АНОМАЛИЯ, НАЖМИТЕ ЧТО-БЫ ПОДКЛЮЧИТЬСЯ ]</h1>
+    </div>
+
+    <!-- СЦЕНА 1: Комната -->
+    <div id="room-scene" style="display: none;">
+        <img src="pc_off.png" id="room-bg" alt="Комната">
+        
+        <!-- ========================================================= -->
+        <!-- ДОСКА УЛИК: Слой для красных ниток и сами записки -->
+        <svg id="strings-layer">
+            <line id="string1" x1="0" y1="0" x2="0" y2="0" />
+        </svg>
+
+        <img src="foto1.png" id="foto1" class="draggable-note" style="left: 40%; top: 25%;">
+        <img src="list1.png" id="list1" class="draggable-note" style="left: 55%; top: 35%;">
+        <!-- ========================================================= -->
+
+        <div id="monitor-zone"></div>
+
+        <!-- === НОВОЕ: ЗОНА КЛИКА ПО БЛОКНОТУ НА СТОЛЕ === -->
+        <div id="notebook-desk-zone"></div>
+    </div>
+
+    <!-- СЦЕНА 2: Рабочий стол -->
+    <div id="desktop-scene" style="display: none;">
+        <img src="work_stol.png" id="desktop-bg" alt="Рабочий стол">
+        
+        <!-- Невидимые зоны поверх папок (сдвинуты левее) -->
+        <!-- ОБРАТИ ВНИМАНИЕ: Я добавил id="folder-docs" и id="folder-secret" -->
+        <div class="folder-zone" id="folder-docs" style="left: 7%; top: 15%;"></div>   <!-- Документы -->
+        <div class="folder-zone" style="left: 15%; top: 15%;"></div>  <!-- Проекты -->
+        <div class="folder-zone" id="folder-secret" style="left: 23%; top: 15%;"></div>  <!-- Секретно -->
+        <div class="folder-zone" style="left: 31%; top: 15%;"></div>  <!-- Игры -->
+        
+        <!-- Зона для иконки Терминала -->
+        <div id="terminal-icon" style="left: 39%; top: 15%;"></div>
+
+        <!-- ========================================== -->
+        <!-- НОВОЕ: ОКНО ВВОДА ПАРОЛЯ -->
+        <div id="password-window" style="display: none;">
+            <div id="password-header">
+                <span id="password-title">Система безопасности</span>
+                <span id="close-password">[x]</span>
+            </div>
+            <div id="password-content">
+                <input type="password" id="password-input" placeholder="введите пароль" autocomplete="off">
+                
+                <!-- Блок загрузки (крутилка) -->
+                <div id="loading-spinner" style="display: none;">
+                    <div class="spinner"></div>
+                </div>
+
+                <!-- Сообщение об ошибке -->
+                <div id="password-error" style="display: none;">
+                    Invalid password, please try again
+                </div>
+            </div>
+        </div>
+        <!-- ========================================== -->
+
+        <!-- Окно терминала (изначально скрыто) -->
+        <div id="terminal-window" style="display: none;">
+            
+            <!-- Шапка терминала -->
+            <div id="terminal-header">
+                <span>root@lore ~</span>
+                <span id="close-terminal">[x]</span>
+            </div>
+
+            <!-- Обновленное содержимое терминала -->
+            <div id="terminal-content">
+                <!-- Оставляем output пустым, скрипт напечатает текст сам -->
+                <div id="terminal-output"></div> 
+                
+                <div id="terminal-input-line" style="display: none;">
+                    <span id="prompt-symbol">> </span>
+                    <input type="text" id="terminal-input" autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- ========================================== -->
+        <!-- ОКНО ПАПКИ "СЕКРЕТНО" (Сделано кодом) -->
+        <div id="secret-folder-window" class="os-window" style="left: 15%; top: 15%; width: 60%; height: 60%;">
+            <div class="os-title-bar">
+                <span>📁 Секретно</span>
+                <span class="os-close" id="close-secret-folder">✕</span>
+            </div>
+            
+            <div class="folder-content">
+                <table class="folder-table">
+                    <tr><th>Имя</th><th>Дата изменения</th><th>Тип</th><th>Размер</th></tr>
+                    <!-- Файл 1 -->
+                    <tr class="file-row" id="file-time-cycles">
+                        <td>📄 Временные циклы</td>
+                        <td>30.08.2026 15:11</td>
+                        <td>Текстовый документ</td>
+                        <td>0 КБ</td>
+                    </tr>
+                    <!-- Файл 2 -->
+                    <tr class="file-row" id="file-project">
+                        <td>📄 Проект (Периметр)</td>
+                        <td>30.08.2026 15:12</td>
+                        <td>Текстовый документ</td>
+                        <td>0 КБ</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- ОКНО БЛОКНОТА 1: Временные циклы -->
+        <div id="notepad-time-cycles" class="os-window" style="left: 20%; top: 20%; width: 50%; height: 50%; z-index: 60;">
+            <div class="os-title-bar">
+                <span>Временные циклы – Блокнот</span>
+                <span class="os-close" id="close-notepad-time">✕</span>
+            </div>
+            <div class="notepad-menu">Файл &nbsp; Правка &nbsp; Формат &nbsp; Вид &nbsp; Справка</div>
+            
+            <div class="notepad-text">Временные циклы/сезоны- это так называемый период в котором игроки развиваются и выживают по его окончанию активируется протокол (Перезапуск), в который открывает разлом он в свою очередь контролируемо искажает время и пространство и телепортирует игроков в новый так называемый Периметр.</div>
+        </div>
+
+        <!-- ОКНО БЛОКНОТА 2: Проект (Периметр) -->
+        <div id="notepad-project" class="os-window" style="left: 25%; top: 25%; width: 50%; height: 60%; z-index: 61;">
+            <div class="os-title-bar">
+                <span>Проект (Периметр) – Блокнот</span>
+                <span class="os-close" id="close-notepad-project">✕</span>
+            </div>
+            <div class="notepad-menu">Файл &nbsp; Правка &nbsp; Формат &nbsp; Вид &nbsp; Справка</div>
+            
+            <div class="notepad-text">Проект (Периметр)- Это проект который был создан 15 Декабря 2023 года. В его рамках игрокам ограничивают Временной цикл по площади проживания, так как выяснилось что разлом который должен телепортировать игроков работает в радиусе 5000 на 5000 блоков, это считается контролируемая зона искажения. Несколько игроков пытались нарушить протокол Периметр:
+
+30 Августа 2025 года игрок hrustinka1000 попытался покинуть периметр но был убит и возвращен назад.
+30 Августа 2025 года игрок Grisha32546 тоже попытался покинуть периметр но был убит и возвращен назад.
+30 Августа 2025 года игрок Clear skay9990/rtr тоже попытался покинуть периметр но был убит и возвращен назад.
+
+Игроки пытались в 5 временном цикле помочь kind_goose из 1 временного цикла, но хранители успешно предотвратили помощь с помощью орбитального удара.</div>
+        </div>
+    </div>
+        <!-- ========================================== -->
+        <!-- === НОВОЕ: ИНТЕРФЕЙС ОТКРЫТОГО БЛОКНОТА === -->
+    <div id="notebook-overlay" style="display: none;">
+        <div id="notebook-close-hint">Нажмите ESC, чтобы закрыть</div>
+        
+        <div id="notebook-container">
+            <img src="bloknot_s1.png" id="notebook-page-img" alt="Блокнот">
+            <!-- Зоны клика по нарисованным стрелкам -->
+            <div id="notebook-arrow-left" class="notebook-arrow"></div>
+            <div id="notebook-arrow-right" class="notebook-arrow"></div>
+        </div>
+    </div>
+    <!-- === ОКНО CCTV (ВИДЕОНАБЛЮДЕНИЕ) === -->
+        <div id="cctv-window" class="os-window" style="left: 10%; top: 0%; width: 80%; height: 75%; z-index: 65; display: none;">
+            <div class="os-title-bar">
+                <span>CCTV_Sys [Terminal]</span>
+                <span class="os-close" id="close-cctv">✕</span>
+            </div>
+            
+            <!-- Экран багнутой загрузки -->
+            <div id="cctv-loading">
+                <div class="glitch-text">CONNECTING...</div>
+                <div class="glitch-bar"></div>
+                <div class="glitch-text" style="font-size: 14px; margin-top: 10px;">/cctv.alt.start/arm.64 EXECUTION</div>
+            </div>
+
+            <!-- Сетка с 4 камерами -->
+            <div id="cctv-grid" style="display: none;">
+                <div class="cctv-container">
+                    <video class="cctv-video" src="cam_error.mp4" autoplay loop muted></video>
+                    <div class="cctv-label">cctv_1.cam</div>
+                </div>
+                <div class="cctv-container">
+                    <video class="cctv-video" src="cam_error.mp4" autoplay loop muted></video>
+                    <div class="cctv-label">cctv_2.cam</div>
+                </div>
+                <div class="cctv-container">
+                    <video class="cctv-video" src="cam_error.mp4" autoplay loop muted></video>
+                    <div class="cctv-label">cctv_3.cam</div>
+                </div>
+                <div class="cctv-container">
+                    <video class="cctv-video" src="cam_error.mp4" autoplay loop muted></video>
+                    <div class="cctv-label">cctv_4.cam</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- === ОВЕРЛЕЙ ДЛЯ ПРИБЛИЖЕННОЙ КАМЕРЫ === -->
+        <div id="cctv-zoom-overlay" style="display: none;">
+            <div class="zoom-hint">Нажмите ESC, чтобы вернуться к сетке камер</div>
+            <video id="cctv-zoomed-video" src="cam_error.mp4" autoplay loop muted></video>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

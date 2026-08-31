@@ -1,0 +1,414 @@
+body, html {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background-color: #050505; overflow: hidden;
+}
+
+/* Оформление стартового экрана */
+#start-screen {
+    position: absolute; width: 100%; height: 100%;
+    background-color: #000; color: #00ff00;
+    display: flex; justify-content: center; align-items: center;
+    font-family: monospace; cursor: pointer; z-index: 100;
+}
+
+#room-scene, #desktop-scene {
+    position: relative; width: 100vw; height: 100vh;
+}
+
+#room-bg, #desktop-bg {
+    width: 100%; height: 100%; object-fit: contain; 
+    position: absolute; top: 0; left: 0; z-index: 1;
+}
+
+/* Невидимые кнопки (раскомментируй border, чтобы настроить их положение) */
+#monitor-zone {
+    position: absolute; top: 53%; left: 20%; width: 25%; height: 37%;
+    z-index: 2; cursor: pointer;
+}
+
+.folder-zone, #terminal-icon {
+    position: absolute; width: 7%; height: 14%; z-index: 2; cursor: pointer;
+}
+
+#terminal-window {
+    position: absolute; top: 30%; left: 25%; width: 50%; height: 50%;
+    background-color: rgba(0, 0, 0, 0.85); border: 2px solid #555;
+    z-index: 10; color: #00ff00; font-family: monospace; font-size: 18px;
+    
+    /* Добавляем плавность появления окна */
+    opacity: 0; 
+    transition: opacity 0.3s ease; 
+}
+
+#terminal-header { background-color: #333; color: #ccc; padding: 5px 10px; display: flex; justify-content: space-between; }
+#close-terminal { cursor: pointer; color: #ff5555; }
+#terminal-content { padding: 15px; }
+.blinking-cursor { animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+/* --- НАСТРОЙКИ ВВОДА ДЛЯ ТЕРМИНАЛА --- */
+#terminal-content { 
+    padding: 15px; 
+    height: calc(100% - 40px); /* Учитываем высоту шапки терминала */
+    box-sizing: border-box;
+    overflow-y: auto; /* Появится прокрутка, если текста станет много */
+    display: flex;
+    flex-direction: column;
+}
+
+#terminal-output {
+    margin-bottom: 5px;
+    white-space: pre-wrap; 
+    text-align: left; /* Жестко прижимаем текст влево */
+    width: 100%;
+}
+
+#terminal-input-line {
+    display: flex;
+    align-items: center;
+}
+
+#prompt-symbol {
+    margin-right: 8px;
+}
+
+/* Делаем поле ввода невидимым, оставляем только зеленый текст */
+#terminal-input {
+    background: transparent;
+    border: none;
+    color: #00ff00;
+    font-family: monospace;
+    font-size: 18px;
+    outline: none; /* Убираем синюю рамку при клике */
+    flex-grow: 1; /* Поле ввода растягивается на всю ширину */
+}
+/* --- ОКНО ПАРОЛЯ --- */
+#password-window {
+    position: absolute; top: 35%; left: 35%; width: 30%;
+    background-color: #e0e0e0; /* Светлый фон */
+    z-index: 20; color: #000; font-family: sans-serif;
+    box-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+#password-header {
+    background-color: #000080; /* Темно-синяя шапка, как в старой Windows */
+    color: white; padding: 5px 10px; 
+    display: flex; justify-content: space-between;
+    font-weight: bold; font-size: 14px;
+}
+
+#close-password { cursor: pointer; color: #ff5555; }
+
+#password-content { padding: 30px 20px; }
+
+#password-input {
+    width: 70%; padding: 8px; font-size: 16px;
+    outline: none; text-align: center;
+}
+
+/* Цвет серой подсказки в поле ввода */
+#password-input::placeholder { color: #888; }
+
+#password-error {
+    color: #cc0000; margin-top: 15px; font-size: 14px; font-weight: bold;
+}
+
+/* Анимация значка загрузки */
+.spinner {
+    border: 4px solid #bbb; /* Серый ободок */
+    border-top: 4px solid #333; /* Черная часть крутится */
+    border-radius: 50%;
+    width: 30px; height: 30px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+/* --- ДОСКА РАССЛЕДОВАНИЯ В КОМНАТЕ --- */
+#strings-layer {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; /* Пропускает клики сквозь себя к фону и монитору */
+    z-index: 2; /* Уровень слоя: над фоном, но под записками */
+}
+
+#string1 {
+    stroke: #cc0000; /* Цвет нитки */
+    stroke-width: 3; /* Толщина нитки */
+    stroke-dasharray: 6, 3; /* Эффект швейной строчки/ниточки */
+}
+
+.draggable-note {
+    position: absolute;
+    width: 60px; /* Отрегулируй размер фоток под масштаб своей сцены */
+    cursor: grab;
+    z-index: 3; /* Картинки лежат поверх ниток */
+    transition: transform 0.1s;
+}
+
+.draggable-note:active {
+    cursor: grabbing;
+    z-index: 10; /* При перетаскивании поднимаем поверх всего */
+    transform: scale(1.05); /* Немного "отрываем" от доски */
+}
+
+.os-window {
+    position: absolute;
+    background-color: #ffffff;
+    box-shadow: 3px 3px 15px rgba(0,0,0,0.5);
+    display: none; /* скрыто по умолчанию */
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    color: #000;
+    z-index: 50; /* <--- Добавили вот это, чтобы папка точно не спряталась под обоями */
+}
+
+/* Шапка окна с крестиком */
+.os-title-bar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 10px;
+    font-size: 13px;
+    user-select: none;
+}
+
+.os-close {
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.os-close:hover {
+    color: red;
+}
+
+/* Внутренности папки */
+.folder-content {
+    padding: 10px;
+}
+
+.folder-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.folder-table th {
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    padding: 5px;
+    color: #666;
+    font-weight: normal;
+}
+
+.file-row {
+    cursor: pointer;
+    user-select: none;
+}
+
+.file-row td {
+    padding: 5px;
+}
+
+.file-row:hover {
+    background-color: #cce8ff; /* Голубая подсветка как в Windows */
+}
+
+/* Внутренности блокнота */
+.notepad-menu {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #ffffff;
+    color: #333;
+}
+
+.notepad-text {
+    padding: 10px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 15px;
+    white-space: pre-wrap; /* Сохраняет твои переносы строк */
+    overflow-y: auto;
+    height: calc(100% - 60px);
+    box-sizing: border-box;
+    line-height: 1.4;
+}
+/* --- ЗОНА БЛОКНОТА НА СТОЛЕ --- */
+#notebook-desk-zone {
+    position: absolute; 
+    left: 65%; /* Подвинь левее/правее по необходимости */
+    top: 85%;  /* Подвинь выше/ниже */
+    width: 15%; 
+    height: 10%; 
+    z-index: 2; 
+    cursor: pointer;
+}
+
+/* --- ОВЕРЛЕЙ ОТКРЫТОГО БЛОКНОТА --- */
+#notebook-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background-color: rgba(0, 0, 0, 0.85); /* Затемняем задний фон */
+    z-index: 200; /* Поверх всех остальных элементов */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+#notebook-close-hint {
+    color: #fff;
+    font-family: monospace;
+    font-size: 18px;
+    margin-bottom: 20px;
+    opacity: 0.7;
+}
+
+#notebook-container {
+    position: relative; /* Чтобы стрелки позиционировались относительно самой картинки */
+    display: inline-block;
+}
+
+#notebook-page-img {
+    max-width: 90vw;
+    max-height: 85vh;
+    display: block; /* Убираем лишние отступы снизу */
+}
+
+/* Общий стиль для кнопок-стрелок */
+.notebook-arrow {
+    position: absolute;
+    width: 8%;  /* Ширина зоны относительно картинки */
+    height: 10%; /* Высота зоны относительно картинки */
+    bottom: 12%;  /* Высота от нижнего края картинки */
+    cursor: pointer;
+    z-index: 201;
+}
+
+#notebook-arrow-left {
+    left: 10%; /* Положение левой стрелки */
+    display: none; /* На первой странице прячем левую стрелку */
+}
+
+#notebook-arrow-right {
+    right: 10%; /* Положение правой стрелки */
+}
+/* --- СТИЛИ ДЛЯ CCTV --- */
+#cctv-window {
+    background-color: #050505;
+}
+
+#cctv-loading {
+    width: 100%;
+    height: calc(100% - 30px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    color: #0f0;
+    background: repeating-linear-gradient(0deg, #000, #000 2px, #111 2px, #111 4px);
+}
+
+#cctv-grid {
+    width: 100%;
+    height: calc(100% - 30px);
+    padding: 10px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+    background: #111;
+}
+
+.cctv-container {
+    background: #000;
+    border: 1px solid #333;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.cctv-container:hover {
+    border-color: #0f0;
+}
+
+.cctv-video {
+    width: 100%;
+    height: calc(100% - 25px);
+    object-fit: cover;
+}
+
+.cctv-label {
+    color: #0f0;
+    font-family: monospace;
+    text-align: center;
+    height: 25px;
+    line-height: 25px;
+    background: #000;
+    border-top: 1px solid #333;
+}
+
+/* Оверлей зума */
+#cctv-zoom-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 300;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.zoom-hint {
+    color: white;
+    font-family: monospace;
+    margin-bottom: 15px;
+    opacity: 0.8;
+}
+
+#cctv-zoomed-video {
+    max-width: 90vw;
+    max-height: 80vh;
+    border: 2px solid white;
+}
+
+/* Анимации глитча */
+.glitch-text {
+    font-family: monospace;
+    font-size: 24px;
+    font-weight: bold;
+    animation: glitch-anim 0.1s infinite;
+}
+
+.glitch-bar {
+    width: 200px;
+    height: 10px;
+    background: #0f0;
+    margin-top: 15px;
+    animation: bar-glitch 2s infinite;
+}
+
+@keyframes glitch-anim {
+    0% { transform: translate(0); }
+    20% { transform: translate(-3px, 3px); color: red; }
+    40% { transform: translate(-3px, -3px); }
+    60% { transform: translate(3px, 3px); }
+    80% { transform: translate(3px, -3px); }
+    100% { transform: translate(0); }
+}
+
+@keyframes bar-glitch {
+    0% { width: 10%; background: #0f0; }
+    30% { width: 80%; background: red; }
+    50% { width: 40%; background: #0f0; }
+    80% { width: 90%; background: white; }
+    100% { width: 10%; background: #0f0; }
+}
