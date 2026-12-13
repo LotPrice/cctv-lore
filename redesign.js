@@ -114,7 +114,19 @@ makeDraggable(document.getElementById('password-window'), document.getElementByI
             if (t !== token) return;
             audio = new Audio('dictaphone.mp3');
             audio.onended = () => { if (t === token) stop(); };
-            show(FULL);
+            // Субтитры по времени настоящей записи (секунды)
+            const CUES = [
+                [0, SEG[0].show], [5.65, SEG[1].show], [10.15, SEG[2].show], [15.85, SEG[3].show],
+                [19.65, SEG[4].show], [22.35, 'И нужно бы камеры подключить и позвать… <i>[неразборчиво]</i>'],
+                [23.75, '[ конец записи ]']
+            ];
+            let shown = -1;
+            audio.ontimeupdate = () => {
+                let k = 0;
+                CUES.forEach((c, i) => { if (audio.currentTime >= c[0]) k = i; });
+                if (k !== shown) { shown = k; show(CUES[k][1]); }
+            };
+            show(CUES[0][1]);
             audio.play().catch(stop);
             return;
         }
