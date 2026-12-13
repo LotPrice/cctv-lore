@@ -168,7 +168,7 @@ makeDraggable(document.getElementById('password-window'), document.getElementByI
     const STICKY = 'Протокол 041, сотрудники аметиста, cctv-8, the keepers.';
 
     // Положение относительно картинки комнаты (доли от её ширины/высоты)
-    const Z = [[dz, { l: 0.0645, t: 0.63, w: 0.082, h: 0.09 }], [st, { l: 0.257, t: 0.495, w: 0.047, sq: 1 }]];
+    const Z = [[dz, { l: 0.0645, t: 0.63, w: 0.082, h: 0.09 }], [st, { l: 0.272, t: 0.522, w: 0.047, sq: 1 }]];
     function place() {
         const W = innerWidth, H = innerHeight, nw = bg.naturalWidth || 16, nh = bg.naturalHeight || 9;
         const s = Math.min(W / nw, H / nh), iw = nw * s, ih = nh * s, ox = (W - iw) / 2, oy = (H - ih) / 2;
