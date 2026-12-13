@@ -3,13 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <title>Система</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="redesign.css">
 </head>
 <body>
 
     <!-- СТАРТОВЫЙ ЭКРАН (Нужен чтобы браузер разрешил звук) -->
     <div id="start-screen">
-        <h1>[ ОБНАРУЖЕННА ВРЕМЕННАЯ АНОМАЛИЯ, НАЖМИТЕ ЧТО-БЫ ПОДКЛЮЧИТЬСЯ ]</h1>
+        <h1>[ ОБНАРУЖЕНА ВРЕМЕННАЯ АНОМАЛИЯ ]</h1>
+        <p>нажмите, чтобы подключиться<span class="caret">_</span></p>
     </div>
 
     <!-- СЦЕНА 1: Комната -->
@@ -74,7 +79,7 @@
             
             <!-- Шапка терминала -->
             <div id="terminal-header">
-                <span>root@lore ~</span>
+                <span id="terminal-title">visitor@cctv-lore: ~</span>
                 <span id="close-terminal">[x]</span>
             </div>
 
@@ -84,7 +89,7 @@
                 <div id="terminal-output"></div> 
                 
                 <div id="terminal-input-line" style="display: none;">
-                    <span id="prompt-symbol">> </span>
+                    <span id="prompt-symbol">visitor@cctv:~$</span>
                     <input type="text" id="terminal-input" autocomplete="off" spellcheck="false">
                 </div>
             </div>
@@ -201,6 +206,10 @@
             <video id="cctv-zoomed-video" src="cam_error.mp4" autoplay loop muted></video>
         </div>
     </div>
+    <div id="season-badge">Сезон 7</div>
+    <div id="fx-vignette"></div>
+    <div id="fx-scan"></div>
     <script src="script.js"></script>
+    <script src="redesign.js"></script>
 </body>
 </html>

@@ -1,3 +1,7 @@
+// Текущий временной цикл (меняй здесь)
+const CURRENT_SEASON = 7;
+const escapeHtml = t => t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
 // Подключаем звуки из папки
 const startupSound = new Audio('startup.mp3');
 const clickSound = new Audio('click.mp3');
@@ -89,7 +93,7 @@ document.getElementById('terminal-icon').addEventListener('click', () => {
     if (!isTerminalBooted) {
         isTerminalBooted = true;
         terminalOutput.innerHTML = ''; 
-        typeWriter("> System initialized...\n> Awaiting input...", "#00ff00", 30);
+        typeWriter("Linux cctv-lore 5.10.0-33-amd64 #1 SMP x86_64\n>> SYSTEM: Initializing secure terminal interface...\n>> SYSTEM: Archive of cycle " + CURRENT_SEASON + " mounted.\n>> SYSTEM: Ready. Type 'help' to list commands.", "#4dffa0", 18);
     } else {
         terminalInput.focus();
     }
@@ -111,7 +115,7 @@ terminalInput.addEventListener('keydown', function(event) {
         const command = this.value.trim();
         if (command === '') return;
 
-        terminalOutput.innerHTML += `<div>> ${command}</div>`;
+        terminalOutput.innerHTML += `<div><span style="color:#e060ff">visitor@cctv:~$</span> ${escapeHtml(command)}</div>`;
         this.value = ''; 
 
         const searchKey = command.toLowerCase();
@@ -131,8 +135,18 @@ terminalInput.addEventListener('keydown', function(event) {
             return;
         }
 
-        if (loreDatabase[searchKey]) {
-            typeWriter(loreDatabase[searchKey], "#00dd00", 20);
+        if (searchKey === 'clear') { terminalOutput.innerHTML = ''; return; }
+        const key = searchKey.replace(/^lore\s+/, '');
+        const builtin = {
+            help: "help      список команд\nls        доступные записи архива\nlore <имя> запись об игроке или организации (можно просто <имя>)\nseason    текущий временной цикл\nwhoami    кто вы\nclear     очистить экран",
+            ls: Object.keys(loreDatabase).join('   '),
+            season: "Текущий временной цикл: " + CURRENT_SEASON,
+            whoami: "visitor"
+        };
+        if (builtin[searchKey]) { typeWriter(builtin[searchKey], "#7fdcff", 8); return; }
+
+        if (loreDatabase[key]) {
+            typeWriter(loreDatabase[key], "#4dffa0", 20);
         } else {
             errorSound.currentTime = 0;
             errorSound.play().catch(()=>{});
