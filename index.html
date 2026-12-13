@@ -5,7 +5,7 @@
     <title>Система</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Neucha&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="redesign.css">
 </head>
@@ -38,6 +38,9 @@
 
         <!-- ЗОНА КЛИКА ПО ДИКТОФОНУ -->
         <div id="dictaphone-zone" title="Диктофон"><span class="rec-led"></span></div>
+        <!-- ЯЩИК ТУМБОЧКИ И СТИКЕР НА МОНИТОРЕ -->
+        <div id="drawer-zone" title="Ящик"></div>
+        <div id="monitor-sticky" title="Стикер"><i></i><i></i><i></i></div>
     </div>
 
     <!-- СЦЕНА 2: Рабочий стол -->
@@ -208,6 +211,17 @@
             <div class="zoom-hint">Нажмите ESC, чтобы вернуться к сетке камер</div>
             <video id="cctv-zoomed-video" src="cam_error.mp4" autoplay loop muted></video>
         </div>
+    </div>
+    <div id="drawer-overlay">
+        <div id="drawer-box">
+            <div id="drawer-note" class="paper grey" title="Записка"><span class="pin"></span><i></i><i></i><i></i></div>
+            <div id="drawer-front"><span class="brass"></span></div>
+        </div>
+        <div class="close-hint">клик по записке — прочитать · Esc — закрыть</div>
+    </div>
+    <div id="note-reader">
+        <div class="paper grey"><span class="pin"></span><p id="reader-text"></p></div>
+        <div class="close-hint">клик или Esc — закрыть</div>
     </div>
     <div id="dict-subs"></div>
     <div id="season-badge">Сезон 7</div>

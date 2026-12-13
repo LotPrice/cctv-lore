@@ -153,3 +153,42 @@ makeDraggable(document.getElementById('password-window'), document.getElementByI
     if (mz) mz.addEventListener('click', stop);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
 })();
+
+// ===== Ящик тумбочки, записка и стикер на мониторе =====
+(function () {
+    const bg = document.getElementById('room-bg');
+    const dz = document.getElementById('drawer-zone'), st = document.getElementById('monitor-sticky');
+    const dov = document.getElementById('drawer-overlay'), dn = document.getElementById('drawer-note');
+    const rd = document.getElementById('note-reader');
+    if (!bg || !dz || !st || !dov || !dn || !rd) return;
+    const rt = document.getElementById('reader-text'), rp = rd.querySelector('.paper');
+
+    // Тексты (меняй здесь)
+    const NOTE = 'Не забыть внести игроков xxc442 и rtr, в протокол 041.';
+    const STICKY = 'Протокол 041, сотрудники аметиста, cctv-8, the keepers.';
+
+    // Положение относительно картинки комнаты (доли от её ширины/высоты)
+    const Z = [[dz, { l: 0.0645, t: 0.63, w: 0.082, h: 0.09 }], [st, { l: 0.257, t: 0.495, w: 0.047, sq: 1 }]];
+    function place() {
+        const W = innerWidth, H = innerHeight, nw = bg.naturalWidth || 16, nh = bg.naturalHeight || 9;
+        const s = Math.min(W / nw, H / nh), iw = nw * s, ih = nh * s, ox = (W - iw) / 2, oy = (H - ih) / 2;
+        Z.forEach(([el, r]) => {
+            const w = iw * r.w, h = r.sq ? w : ih * r.h;
+            Object.assign(el.style, { left: ox + iw * r.l + 'px', top: oy + ih * r.t + 'px', width: w + 'px', height: h + 'px' });
+        });
+    }
+    bg.addEventListener('load', place); addEventListener('resize', place); place();
+
+    const click = () => { try { clickSound.currentTime = 0; clickSound.play().catch(() => {}); } catch (e) {} };
+    function openReader(text, kind) { rt.textContent = text; rp.className = 'paper ' + kind; rd.classList.add('on'); }
+
+    dz.addEventListener('click', () => { click(); dov.classList.add('on'); });
+    dn.addEventListener('click', e => { e.stopPropagation(); click(); openReader(NOTE, 'grey'); });
+    st.addEventListener('click', () => { click(); openReader(STICKY, 'yellow'); });
+    rd.addEventListener('click', () => rd.classList.remove('on'));
+    dov.addEventListener('click', e => { if (e.target === dov || e.target.classList.contains('close-hint')) dov.classList.remove('on'); });
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (rd.classList.contains('on')) rd.classList.remove('on'); else dov.classList.remove('on');
+    });
+})();
