@@ -152,23 +152,41 @@ makeDraggable(document.getElementById('password-window'), document.getElementByI
     const mz = document.getElementById('monitor-zone');
     if (mz) mz.addEventListener('click', stop);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
+    document.addEventListener('stop-dictaphone', stop);
 })();
 
-// ===== Ящик тумбочки, записка и стикер на мониторе =====
+// ===== Предметы: ящики, записка, стикер, кассеты, видеомагнитофон =====
 (function () {
-    const bg = document.getElementById('room-bg');
-    const dz = document.getElementById('drawer-zone'), st = document.getElementById('monitor-sticky');
-    const dov = document.getElementById('drawer-overlay'), dn = document.getElementById('drawer-note');
-    const rd = document.getElementById('note-reader');
-    if (!bg || !dz || !st || !dov || !dn || !rd) return;
-    const rt = document.getElementById('reader-text'), rp = rd.querySelector('.paper');
+    const $ = id => document.getElementById(id);
+    const bg = $('room-bg'), scene = $('room-scene'), st = $('monitor-sticky');
+    const dov = $('drawer-overlay'), dn = $('drawer-note'), dt = $('drawer-tape'), ds = $('drawer-slot'), dh = $('drawer-hint');
+    const rd = $('note-reader'), rt = $('reader-text'), rp = rd.querySelector('.paper'), driveZ = $('pc-drive-zone');
+    if (!bg || !scene || !st || !dov || !rd) return;
 
-    // Тексты (меняй здесь)
+    // ----- НАСТРОЙКИ (меняй здесь) -----
     const NOTE = 'Не забыть внести игроков xxc442 и rtr, в протокол 041.';
     const STICKY = 'Протокол 041, сотрудники аметиста, cctv-8, the keepers.';
+    const TAPES = { tape1: { n: '01', src: 'tape1.mp4' } };           // новые кассеты добавлять сюда
+    const DH = 0.092;                                                 // высота ящика (доля картинки)
+    const DRAWERS = {                                                 // ящики левой тумбочки; item — что внутри
+        c1r1: { l: 0, t: 0.643, w: 0.054 }, c1r2: { l: 0, t: 0.747, w: 0.054 }, c1r3: { l: 0, t: 0.851, w: 0.054 },
+        c2r1: { l: 0.0675, t: 0.643, w: 0.0774, item: 'note' }, c2r2: { l: 0.0675, t: 0.747, w: 0.0774 },
+        c2r3: { l: 0.0675, t: 0.851, w: 0.0774, item: 'tape1' }
+    };
 
-    // Положение относительно картинки комнаты (доли от её ширины/высоты)
-    const Z = [[dz, { l: 0.0645, t: 0.63, w: 0.082, h: 0.09 }], [st, { l: 0.272, t: 0.522, w: 0.047, sq: 1 }]];
+    // ----- Раскладка относительно картинки комнаты -----
+    const Z = [[st, { l: 0.272, t: 0.522, w: 0.047, sq: 1 }], [driveZ, { l: 0.28, t: 0.851, w: 0.171, h: 0.117 }]];
+    const click = () => { try { clickSound.currentTime = 0; clickSound.play().catch(() => {}); } catch (e) {} };
+    let tt; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+    const tapeHTML = n => '<div class="tape"><div class="tl"><b>VHS</b><span>' + n + '</span></div><div class="tw"><u></u><u></u></div></div>';
+
+    let hand = null, cur = null; const D = {};
+    Object.entries(DRAWERS).forEach(([id, r]) => {
+        D[id] = r.item || null;
+        const el = document.createElement('div'); el.className = 'drawer-hit'; el.title = 'Ящик';
+        el.addEventListener('click', () => { cur = id; click(); renderDrawer(); dov.classList.add('on'); });
+        scene.appendChild(el); Z.push([el, { l: r.l, t: r.t, w: r.w, h: DH }]);
+    });
     function place() {
         const W = innerWidth, H = innerHeight, nw = bg.naturalWidth || 16, nh = bg.naturalHeight || 9;
         const s = Math.min(W / nw, H / nh), iw = nw * s, ih = nh * s, ox = (W - iw) / 2, oy = (H - ih) / 2;
@@ -179,16 +197,111 @@ makeDraggable(document.getElementById('password-window'), document.getElementByI
     }
     bg.addEventListener('load', place); addEventListener('resize', place); place();
 
-    const click = () => { try { clickSound.currentTime = 0; clickSound.play().catch(() => {}); } catch (e) {} };
-    function openReader(text, kind) { rt.textContent = text; rp.className = 'paper ' + kind; rd.classList.add('on'); }
-
-    dz.addEventListener('click', () => { click(); dov.classList.add('on'); });
+    // ----- Ящик -----
+    function renderDrawer() {
+        const it = D[cur], isTape = it && TAPES[it];
+        dn.style.display = it === 'note' ? '' : 'none';
+        dt.style.display = isTape ? 'block' : 'none'; if (isTape) dt.innerHTML = tapeHTML(TAPES[it].n);
+        ds.style.display = !it && hand ? 'flex' : 'none';
+        dh.textContent = it === 'note' ? 'клик по записке — прочитать · Esc — закрыть'
+            : isTape ? 'ПКМ по кассете — взять · Esc — закрыть'
+            : hand ? 'ЛКМ — положить кассету в этот ящик · Esc — закрыть' : 'пусто · Esc — закрыть';
+    }
+    function setHand(v) {
+        hand = v; $('hand-hud').classList.toggle('on', !!v); driveZ.classList.toggle('ready', !!v);
+        if (v) { $('hand-hud').querySelector('.mini').innerHTML = tapeHTML(TAPES[v].n); $('hand-txt').innerHTML = 'В руке: кассета ' + TAPES[v].n + '<br>ЛКМ по пустому ящику — положить<br>ЛКМ по системному блоку — вставить'; }
+    }
+    dt.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        if (hand) return toast('Руки заняты: сначала положи кассету в пустой ящик');
+        setHand(D[cur]); D[cur] = null; click(); renderDrawer(); toast('Кассета взята');
+    });
+    dt.addEventListener('click', () => toast('ПКМ — взять кассету'));
+    ds.addEventListener('click', () => { if (!hand) return; D[cur] = hand; setHand(null); click(); renderDrawer(); toast('Кассета положена обратно'); });
     dn.addEventListener('click', e => { e.stopPropagation(); click(); openReader(NOTE, 'grey'); });
+
+    // ----- Записка и стикер -----
+    function openReader(text, kind) { rt.textContent = text; rp.className = 'paper ' + kind; rd.classList.add('on'); }
     st.addEventListener('click', () => { click(); openReader(STICKY, 'yellow'); });
     rd.addEventListener('click', () => rd.classList.remove('on'));
     dov.addEventListener('click', e => { if (e.target === dov || e.target.classList.contains('close-hint')) dov.classList.remove('on'); });
+
+    // ----- Сцена монитора и VHS -----
+    const cs = $('close-scene'), cbg = $('close-bg'), tvs = $('tv-screen'), vid = $('tv-video'), cv = $('tv-canvas');
+    const osd = $('tv-osd'), dz2 = $('drive-zone2'), chint = $('close-hint');
+    const SCR = { l: 0.322, t: 0.158, w: 0.372, h: 0.545 }, DRV = { l: 0.122, t: 0.86, w: 0.685, h: 0.14 };   // экран и «нижняя часть» на pc_close.png
+    function placeClose() {
+        const W = innerWidth, H = innerHeight, nw = cbg.naturalWidth || 1920, nh = cbg.naturalHeight || 1080;
+        const s = Math.min(W / nw, H / nh), iw = nw * s, ih = nh * s, ox = (W - iw) / 2, oy = (H - ih) / 2;
+        [[tvs, SCR], [dz2, DRV]].forEach(([el, r]) => Object.assign(el.style, { left: ox + iw * r.l + 'px', top: oy + ih * r.t + 'px', width: iw * r.w + 'px', height: ih * r.h + 'px' }));
+        tvs.style.fontSize = Math.max(8, iw * SCR.w * 0.05) + 'px';
+    }
+    addEventListener('resize', placeClose); cbg.addEventListener('load', placeClose);
+
+    const CW = 320, CH = 262; cv.width = CW; cv.height = CH;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    const off = document.createElement('canvas'); off.width = CW; off.height = CH;
+    const og = off.getContext('2d', { willReadFrequently: true });
+    let playing = false, raf = 0, last = 0, t0 = 0, staticUntil = 0, tfail = false;
+    const fmt = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+
+    function frame(now) {
+        if (!playing) return; raf = requestAnimationFrame(frame);
+        if (now - last < 40) return; last = now;
+        const a = (now - t0) / 1000;
+        osd.textContent = now < staticUntil ? '' : (a < 3.5 ? '▶ PLAY' : '▶ ' + fmt(vid.currentTime));
+        if (tfail) return;
+        if (now < staticUntil) {
+            const im = g.createImageData(CW, CH), d = im.data;
+            for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = Math.random() * 200; d[i + 3] = 255; }
+            g.putImageData(im, 0, 0); return;
+        }
+        og.fillStyle = '#000'; og.fillRect(0, 0, CW, CH);
+        const vw = vid.videoWidth || 16, vh = vid.videoHeight || 9, k = Math.min(CW / vw, CH / vh), w = vw * k, h = vh * k;
+        og.drawImage(vid, (CW - w) / 2, (CH - h) / 2, w, h);
+        let src; try { src = og.getImageData(0, 0, CW, CH).data; } catch (e) { tfail = true; tvs.classList.add('fallback'); return; }
+        const out = g.createImageData(CW, CH), o = out.data, band = (a * 45) % (CH + 30) - 15;
+        for (let y = 0; y < CH; y++) {
+            let j = Math.sin(y * 0.05 + a * 3) * 0.8 + (Math.random() < 0.012 ? (Math.random() - 0.5) * 14 : 0);
+            const db = y - band, inBand = db >= 0 && db < 12, head = y > CH - 7;
+            if (inBand) j += 6 + Math.random() * 6; if (head) j += Math.random() * 18 - 9;
+            const dark = (y & 1) ? 0.86 : 1, na = inBand || head ? 70 : 22;
+            for (let x = 0; x < CW; x++) {
+                const xr = Math.min(CW - 1, Math.max(0, (x - 2 - j) | 0)), xg = Math.min(CW - 1, Math.max(0, (x - j) | 0)), xb = Math.min(CW - 1, Math.max(0, (x + 2 - j) | 0));
+                const n = (Math.random() - 0.5) * na, i = (y * CW + x) * 4;
+                o[i] = ((src[(y * CW + xr) * 4] - 128) * 1.12 + 136 + n) * dark;
+                o[i + 1] = ((src[(y * CW + xg) * 4 + 1] - 128) * 1.1 + 128 + n) * dark;
+                o[i + 2] = ((src[(y * CW + xb) * 4 + 2] - 128) * 1.05 + 122 + n) * dark;
+                o[i + 3] = 255;
+            }
+        }
+        g.putImageData(out, 0, 0);
+    }
+    function stopTape() {
+        playing = false; cancelAnimationFrame(raf); vid.pause(); osd.textContent = '';
+        g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH); tvs.classList.add('idle');
+        chint.textContent = 'клик по системному блоку — вставить кассету · Esc — назад';
+    }
+    function playTape() {
+        if (!hand) return; const T = TAPES[hand];
+        if (vid.getAttribute('src') !== T.src) vid.src = T.src;
+        click(); tvs.classList.remove('idle'); vid.currentTime = 0;
+        playing = true; last = 0; t0 = performance.now(); staticUntil = t0 + 700;
+        vid.play().catch(() => { toast('Не удалось запустить видео'); stopTape(); });
+        raf = requestAnimationFrame(frame);
+        chint.textContent = 'клик по системному блоку — вынуть кассету · Esc — назад';
+    }
+    vid.addEventListener('ended', () => { osd.textContent = '■ END'; setTimeout(() => { if (!playing) return; stopTape(); }, 1300); playing = false; cancelAnimationFrame(raf); });
+    dz2.addEventListener('click', () => (playing ? (click(), stopTape()) : playTape()));
+    function openClose() { document.dispatchEvent(new Event('stop-dictaphone')); cs.classList.add('on'); placeClose(); stopTape(); }
+    function closeClose() { stopTape(); cs.classList.remove('on'); }
+    $('close-back').addEventListener('click', closeClose);
+    driveZ.addEventListener('click', () => { if (hand) { click(); openClose(); } });
+
     document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
-        if (rd.classList.contains('on')) rd.classList.remove('on'); else dov.classList.remove('on');
+        if (rd.classList.contains('on')) rd.classList.remove('on');
+        else if (cs.classList.contains('on')) closeClose();
+        else dov.classList.remove('on');
     });
 })();

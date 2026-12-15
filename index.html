@@ -39,7 +39,7 @@
         <!-- ЗОНА КЛИКА ПО ДИКТОФОНУ -->
         <div id="dictaphone-zone" title="Диктофон"><span class="rec-led"></span></div>
         <!-- ЯЩИК ТУМБОЧКИ И СТИКЕР НА МОНИТОРЕ -->
-        <div id="drawer-zone" title="Ящик"></div>
+        <div id="pc-drive-zone" title="Видеомагнитофон"></div>
         <div id="monitor-sticky" title="Стикер"><i></i><i></i><i></i></div>
     </div>
 
@@ -215,13 +215,24 @@
     <div id="drawer-overlay">
         <div id="drawer-box">
             <div id="drawer-note" class="paper grey" title="Записка"><span class="pin"></span><i></i><i></i><i></i></div>
+            <div id="drawer-tape" title="Кассета (ПКМ — взять)"></div>
+            <div id="drawer-slot">положить кассету</div>
             <div id="drawer-front"><span class="brass"></span></div>
         </div>
-        <div class="close-hint">клик по записке — прочитать · Esc — закрыть</div>
+        <div class="close-hint" id="drawer-hint"></div>
     </div>
     <div id="note-reader">
         <div class="paper grey"><span class="pin"></span><p id="reader-text"></p></div>
         <div class="close-hint">клик или Esc — закрыть</div>
+    </div>
+    <div id="hand-hud"><div class="mini"></div><div id="hand-txt"></div></div>
+    <div id="toast"></div>
+    <div id="close-scene">
+        <img id="close-bg" src="pc_close.png" alt="">
+        <div id="tv-screen" class="idle"><video id="tv-video" playsinline preload="auto"></video><canvas id="tv-canvas"></canvas><div id="tv-fx"></div><div id="tv-osd"></div></div>
+        <div id="drive-zone2" title="Видеомагнитофон"></div>
+        <button id="close-back">◀ Назад</button>
+        <div class="close-hint" id="close-hint"></div>
     </div>
     <div id="dict-subs"></div>
     <div id="season-badge">Сезон 7</div>
