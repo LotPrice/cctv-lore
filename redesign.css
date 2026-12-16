@@ -115,3 +115,8 @@ body,html{background:var(--bg)}
 #close-back{position:absolute;top:16px;left:16px;z-index:2;font:600 13px var(--mono);color:var(--cyan);background:rgba(7,11,16,.85);border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer}
 #close-back:hover{border-color:var(--cyan)}
 #close-scene .close-hint{position:absolute;left:0;right:0;bottom:3%;text-align:center}
+
+/* подсказка к паролю и «баг» в терминале */
+#password-hint{margin-top:12px;color:var(--cyan);font-size:13px;font-style:italic}
+.glitch{color:#ff7ab8;text-shadow:1px 0 #00e5ff,-1px 0 #ff2bd6;animation:gjit .25s steps(2) infinite}
+@keyframes gjit{50%{transform:translateX(1px)}}

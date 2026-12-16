@@ -2,6 +2,16 @@
 const CURRENT_SEASON = 7;
 const escapeHtml = t => t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
+
+// «Баг» в терминале: часть букв ника постоянно рассыпается
+const GLITCH_CHARS = '▓▒░█#@$%&?!/\\<>';
+setInterval(() => {
+    document.querySelectorAll('.glitch').forEach(el => {
+        const vis = el.dataset.v.split(',').map(Number), burst = Math.random() < 0.08;
+        el.textContent = [...el.dataset.w].map((c, k) => (vis.includes(k) && !burst) ? c : GLITCH_CHARS[Math.random() * GLITCH_CHARS.length | 0]).join('');
+    });
+}, 110);
+
 // Подключаем звуки из папки
 const startupSound = new Audio('startup.mp3');
 const clickSound = new Audio('click.mp3');
@@ -57,6 +67,7 @@ const loreDatabase = {
     "протокол 041": ">>[13.12.2026] (Секретно): протокол для пометки тех, кто может вызвать проблемы.",
     "сотрудники аметиста": ">>[13.12.2026] (Секретно): организация, созданная the keepers, секретный филиал для наблюдения и контроля ситуаций в цикле.",
     "cctv-8": ">>[13.12.2026] (Секретно): сеть наблюдения для контроля ситуации в циклах, сейчас временно не работает.",
+    "pgh scan": "(Проекты): PGH- это сканер, что запоминает и воспроизводит объекты. Основателем считается \u0001DarkPrice|0,6,8\u0002 и error4042060, дата первого запуска 02.12.2023 года, на данный момент главный кто отвечает за скан это \u0001LotPrice|0,3,7\u0002 и \u0001Grisha32546|0,4,10\u0002",
     "the keepers": ">>[20.08.2025] (Unknown data storage): являются в хранителями времени и пространства, пресекают любую попытку нарушить время или пространства. Не так давно задержали игрока kind_goose за попытку изменить прошлое."
 };
 
@@ -65,7 +76,7 @@ const LORE_ALIASES = {
     "clear_skay9990": "clear skay9990", "clearskay9990": "clear skay9990", "clear skay": "clear skay9990",
     "protocol 041": "протокол 041", "protokol 041": "протокол 041", "041": "протокол 041",
     "аметист": "сотрудники аметиста", "amethyst": "сотрудники аметиста", "сотрудник аметиста": "сотрудники аметиста",
-    "cctv8": "cctv-8", "cctv 8": "cctv-8", "хранители": "the keepers", "keepers": "the keepers"
+    "cctv8": "cctv-8", "pgh": "pgh scan", "pgh-02": "pgh scan", "pgh02": "pgh scan", "pgh_scan": "pgh scan", "scan": "pgh scan", "скан": "pgh scan", "cctv 8": "cctv-8", "хранители": "the keepers", "keepers": "the keepers"
 };
 
 function typeWriter(text, color, speed) {
@@ -83,6 +94,11 @@ function typeWriter(text, color, speed) {
         if (i < text.length) {
             if (text.charAt(i) === '\n') {
                 newLine.innerHTML += '<br>';
+            } else if (text.charAt(i) === '\u0001') {
+                const j = text.indexOf('\u0002', i);
+                const [gw, gv] = text.slice(i + 1, j).split('|');
+                newLine.insertAdjacentHTML('beforeend', `<span class="glitch" data-w="${gw}" data-v="${gv}">${gw.replace(/./g, '▒')}</span>`);
+                i = j;
             } else {
                 newLine.innerHTML += text.charAt(i);
             }
@@ -154,7 +170,7 @@ terminalInput.addEventListener('keydown', function(event) {
         const key = LORE_ALIASES[rawKey] || rawKey;
         const builtin = {
             help: "help      список команд\nls        доступные записи архива\nlore <имя> запись об игроке или организации (можно просто <имя>)\nseason    текущий временной цикл\nwhoami    кто вы\nclear     очистить экран",
-            ls: Object.keys(loreDatabase).join('   '),
+            ls: Object.keys(loreDatabase).filter(k => !['pgh scan'].includes(k)).join('   '),
             season: "Текущий временной цикл: " + CURRENT_SEASON,
             whoami: "visitor"
         };
@@ -178,7 +194,9 @@ const passLoader = document.getElementById('loading-spinner');
 const passError = document.getElementById('password-error');
 const passTitle = document.getElementById('password-title');
 
-let currentLockedFolder = ''; 
+let currentLockedFolder = '';
+const passFails = { docs: 0, secret: 0 };
+const passHint = document.getElementById('password-hint'); 
 
 function openPasswordWindow(folderType, titleText) {
     playClick();
@@ -190,6 +208,7 @@ function openPasswordWindow(folderType, titleText) {
     passLoader.style.display = 'none';
     passError.style.display = 'none';
     passWindow.style.display = 'block';
+    passHint.style.display = (folderType === 'secret' && passFails.secret >= 3) ? 'block' : 'none';
     
     passInput.focus();
 }
@@ -221,11 +240,13 @@ passInput.addEventListener('keydown', function(event) {
 
             if (currentLockedFolder === 'docs' && enteredPassword === '20082025') {
                 isPasswordCorrect = true;
-            } else if (currentLockedFolder === 'secret' && enteredPassword === '02288923') {
+            } else if (currentLockedFolder === 'secret' && enteredPassword === '02122023') {
                 isPasswordCorrect = true;
             }
 
             if (isPasswordCorrect) {
+                passFails[currentLockedFolder] = 0;
+                passHint.style.display = 'none';
                 passWindow.style.display = 'none'; 
                 
                 passLoader.style.display = 'none';
@@ -244,6 +265,8 @@ passInput.addEventListener('keydown', function(event) {
                 passLoader.style.display = 'none'; 
                 passInput.style.display = 'inline-block'; 
                 passError.style.display = 'block'; 
+                passFails[currentLockedFolder]++;
+                if (currentLockedFolder === 'secret' && passFails.secret >= 3) passHint.style.display = 'block';
                 
                 passInput.value = ''; 
                 passInput.focus();
