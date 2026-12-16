@@ -350,6 +350,15 @@ document.getElementById('close-notepad-backap').addEventListener('click', functi
     document.getElementById('notepad-backap').style.display = 'none';
 });
 
+document.getElementById('file-scan').addEventListener('dblclick', function() {
+    const nw4 = document.getElementById('notepad-scan');
+    nw4.style.display = 'block';
+    nw4.style.zIndex = '63';
+});
+document.getElementById('close-notepad-scan').addEventListener('click', function() {
+    document.getElementById('notepad-scan').style.display = 'none';
+});
+
 // === ЛОГИКА ИНТЕРАКТИВНОГО БЛОКНОТА НА СТОЛЕ ===
 const notebookDeskZone = document.getElementById('notebook-desk-zone');
 const notebookOverlay = document.getElementById('notebook-overlay');
